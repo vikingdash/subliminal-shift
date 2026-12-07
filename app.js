@@ -31,16 +31,20 @@
   let watchdog = null;
   let lastKey = null;
 
-  // Friday 20:00 through Saturday 06:00, listener's local time.
-  function defaultProgramme() {
-    const d = new Date(), day = d.getDay(), h = d.getHours();
-    return (day === 5 && h >= 20) || (day === 6 && h < 6) ? "friday" : "continuous";
+  // The station always starts on Continuous; the clock decides what plays.
+  function defaultProgramme() { return "continuous"; }
+
+  // Friday Night Sessions takes the 20:00 to midnight slot every Friday, listener's local time.
+  function isFridayNight() {
+    const d = new Date();
+    return d.getDay() === 5 && d.getHours() >= 20;
   }
 
   // Continuous follows the clock: the programme whose hours contain the listener's local hour.
   function activeKey() {
     if (!catalogue) return programme;
     if (programme !== "continuous") return programme;
+    if (isFridayNight() && catalogue.programmes.friday && catalogue.programmes.friday.entries.length) return "friday";
     const h = new Date().getHours();
     const hit = Object.keys(catalogue.programmes).find((k) => {
       const r = catalogue.programmes[k].hours;
@@ -52,7 +56,7 @@
   // Join a block partway through its journey, in proportion to the time elapsed, rather than always at track one.
   function joinIndex(key) {
     const p = catalogue.programmes[key], n = entries().length;
-    if (!p.hours || !n) return 0;
+    if (!p.hours || !n) return 0;  // Friday and other unscheduled programmes start at their first mix
     const d = new Date(), span = ((p.hours[1] - p.hours[0] + 24) % 24 || 24) * 60;
     const into = ((d.getHours() - p.hours[0] + 24) % 24) * 60 + d.getMinutes();
     return Math.min(n - 1, Math.floor(into / span * n));
@@ -93,7 +97,9 @@
   function note() {
     if (programme !== "continuous") return NOTES[programme] || NOTES.continuous;
     const p = catalogue && catalogue.programmes[activeKey()];
-    return p && p.hours ? p.name + ". Continuous playback, not a live broadcast." : NOTES.continuous;
+    if (p && p.hours) return p.name + ". Continuous playback, not a live broadcast.";
+    if (activeKey() === "friday") return NOTES.friday;
+    return NOTES.continuous;
   }
 
   function load(play) {
@@ -154,9 +160,11 @@
   function onStateChange(ev) {
     const S = YT.PlayerState;
     if (ev.data === S.PLAYING) {
+      // A tap on YouTube's own play button (the reliable start on phones) counts as entering.
+      if (!entered) { entered = true; el.enter.hidden = true; }
       clearTimeout(watchdog);
       failures = 0;
-      if (/tap the player/.test(el.notice.textContent)) el.notice.textContent = "";
+      if (/tap the player|Tap play/.test(el.notice.textContent)) el.notice.textContent = "";
       const data = player.getVideoData ? player.getVideoData() : {};
       setLive(Boolean(data && data.isLive));
     } else if (ev.data === S.ENDED) {
@@ -212,6 +220,12 @@
   window.SubliminalShift = Object.freeze({
     state: () => ({ programme, block: activeKey(), index, entered, failures, id: current() && current().id, playerState: player && player.getPlayerState ? player.getPlayerState() : null })
   });
+
+  // Phones often refuse playback started by the page, so there the first tap goes to YouTube's own play button.
+  if (window.matchMedia && matchMedia("(hover: none) and (pointer: coarse)").matches) {
+    el.enter.hidden = true;
+    el.notice.textContent = "Tap play to start listening.";
+  }
 
   el.enter.addEventListener("click", enter);
   el.next.addEventListener("click", () => { failures = 0; advance(); });
