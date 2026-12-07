@@ -73,7 +73,7 @@ async function main() {
   if (!parsed) finish("rejected", "That is not a recognisable YouTube video link.");
 
   const cat = JSON.parse(fs.readFileSync(CATALOGUE, "utf8"));
-  const programme = String(input.programme || "continuous").trim().toLowerCase();
+  const programme = String(input.programme || "").trim().toLowerCase();
   if (!cat.programmes[programme]) finish("rejected", `Unknown programme "${programme}". Use one of: ${Object.keys(cat.programmes).join(", ")}.`);
 
   const entries = cat.programmes[programme].entries;
@@ -85,7 +85,7 @@ async function main() {
 
   const startField = String(input.start || "").trim();
   const start = /^\d+$/.test(startField) ? parseInt(startField, 10) : parsed.t;
-  const entry = { id: parsed.id, title: check.data.title || "", channel: check.data.author_name || "", start };
+  const entry = { id: parsed.id, kind: "mix", title: check.data.title || "", channel: check.data.author_name || "", start };
   entries.push(entry);
   fs.writeFileSync(CATALOGUE, JSON.stringify(cat, null, 2) + "\n");
   out("title", entry.title);
