@@ -12,8 +12,7 @@ body:
     id: programme
     attributes:
       label: Programme
-      description: continuous or friday
-      value: continuous
+      description: sunrise, morning, noon, sunset, night, afterhours or friday
     validations:
       required: true
   - type: input
