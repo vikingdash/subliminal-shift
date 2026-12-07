@@ -1,0 +1,64 @@
+name: Add mix
+
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      url:
+        description: YouTube link
+        required: true
+      programme:
+        description: continuous or friday
+        required: true
+        default: continuous
+      start:
+        description: Start at (seconds), blank to use the link's timestamp
+        required: false
+
+permissions:
+  contents: write
+  issues: write
+  pages: write
+
+concurrency:
+  group: catalogue
+  cancel-in-progress: false
+
+jobs:
+  add:
+    if: github.event_name == 'workflow_dispatch' || (github.event.issue.user.login == github.repository_owner && startsWith(github.event.issue.title, 'Add mix'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: add
+        run: node .github/scripts/add-mix.mjs
+
+      - name: Commit catalogue
+        if: steps.add.outputs.status == 'added'
+        env:
+          TITLE: ${{ steps.add.outputs.title }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalogue.json
+          git commit -m "Add mix: $TITLE"
+          git pull --rebase
+          git push
+
+      - name: Rebuild Pages
+        if: steps.add.outputs.status == 'added'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
+
+      - name: Reply and close issue
+        if: github.event_name == 'issues' && steps.add.outputs.status != 'ignored'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MSG: ${{ steps.add.outputs.message }}
+          NUM: ${{ github.event.issue.number }}
+        run: |
+          gh issue comment "$NUM" --repo "${{ github.repository }}" --body "$MSG"
+          gh issue close "$NUM" --repo "${{ github.repository }}"
