@@ -10,93 +10,204 @@
   label { display: block; font-size: 12px; color: var(--dim); letter-spacing: .1em; text-transform: uppercase; margin: 18px 0 6px; }
   input, select { width: 100%; background: #0d0d13; color: var(--ink); border: 1px solid var(--line); border-radius: 3px; padding: 10px; font: inherit; }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  pre { background: #0d0d13; border: 1px solid var(--line); padding: 14px; overflow-x: auto; font-size: 13px; white-space: pre-wrap; }
   .act { margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
-  .act button, .act a { background: none; border: 1px solid var(--line); color: var(--ink); padding: 8px 14px; border-radius: 3px; font: inherit; font-size: 13px; cursor: pointer; text-decoration: none; }
+  .act button { background: none; border: 1px solid var(--line); color: var(--ink); padding: 9px 16px; border-radius: 3px; font: inherit; font-size: 13px; cursor: pointer; }
+  .act button:disabled { color: var(--dim); cursor: not-allowed; opacity: .5; }
+  .act button.primary:not(:disabled) { border-color: var(--glow); }
   .frame { margin-top: 18px; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 16px 0 0; font-size: 13px; }
+  dt { color: var(--dim); } dd { margin: 0; }
   p { color: var(--dim); font-size: 13px; }
+  .ok { color: #8fd9a8; } .bad { color: #ff8a95; }
 </style>
 </head>
 <body>
 <main>
   <header><h1>Add a mix</h1><a class="source" href="./">Back to the stream</a></header>
-  <p>Paste a YouTube link. The page loads it in the official player to confirm it plays embedded, then produces the catalogue entry to paste into <code>catalogue.json</code>.</p>
 
   <label for="url">YouTube link</label>
-  <input id="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off">
+  <input id="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" inputmode="url">
   <div class="row">
     <div><label for="prog">Programme</label>
       <select id="prog"><option value="continuous">Continuous</option><option value="friday">Friday Night Sessions</option></select></div>
-    <div><label for="start">Start at (seconds)</label><input id="start" type="number" min="0" value="0"></div>
+    <div><label for="start">Start at (seconds)</label><input id="start" type="number" min="0" value="0" inputmode="numeric"></div>
   </div>
-  <div class="act"><button id="check" type="button">Check embed</button></div>
+  <div class="act">
+    <button id="check" type="button">Check</button>
+    <button id="save" type="button" class="primary" disabled>Save to catalogue</button>
+  </div>
+
+  <dl id="meta" hidden>
+    <dt>Title</dt><dd id="m-title"></dd>
+    <dt>Channel</dt><dd id="m-channel"></dd>
+    <dt>Length</dt><dd id="m-length"></dd>
+    <dt>Embed</dt><dd id="m-embed"></dd>
+    <dt>Catalogue</dt><dd id="m-dup"></dd>
+  </dl>
+  <p id="result" role="status" aria-live="polite"></p>
 
   <div class="frame"><div id="player"></div></div>
-  <p id="result" role="status" aria-live="polite"></p>
-  <pre id="out" hidden></pre>
-  <div class="act" id="actions" hidden>
-    <button id="copy" type="button">Copy entry</button>
-    <a id="edit" target="_blank" rel="noopener">Open catalogue.json on GitHub</a>
-  </div>
+  <p>Saving opens a prefilled GitHub form. Submit it while signed in to GitHub as the site owner; GitHub checks the link again, rejects duplicates, and commits the catalogue. Submissions from anyone else are ignored.</p>
 </main>
 <script>
 (() => {
+  // Repository that owns the catalogue. Not a credential: saving needs the owner's own GitHub sign-in.
+  const REPO = (() => {
+    const h = location.hostname.match(/^([^.]+)\.github\.io$/);
+    const seg = location.pathname.split("/").filter(Boolean)[0];
+    return h && seg && !seg.endsWith(".html") ? h[1] + "/" + seg : "vikingdash/subliminal-shift";
+  })();
+
   const $ = (id) => document.getElementById(id);
-  let player, pending = null;
+  let player = null, apiReady = null, current = null, catalogue = null;
 
-  // Edit link points at this repo when hosted on GitHub Pages (user.github.io/repo/).
-  const host = location.hostname.match(/^([^.]+)\.github\.io$/);
-  const repo = location.pathname.split("/").filter(Boolean)[0];
-  $("edit").href = host ? `https://github.com/${host[1]}/${repo || host[1] + ".github.io"}/edit/main/catalogue.json` : "catalogue.json";
-
-  function parseId(s) {
-    s = s.trim();
+  function parseId(raw) {
+    const s = String(raw || "").trim();
     if (/^[\w-]{11}$/.test(s)) return { id: s, t: 0 };
-    try {
-      const u = new URL(s);
-      let id = null;
-      if (u.hostname.endsWith("youtu.be")) id = u.pathname.slice(1, 12);
-      else if (u.searchParams.get("v")) id = u.searchParams.get("v");
-      else { const m = u.pathname.match(/\/(embed|live|shorts)\/([\w-]{11})/); if (m) id = m[2]; }
-      const t = u.searchParams.get("t") || u.searchParams.get("start") || "0";
-      const secs = (/^\d+s?$/.test(t)) ? parseInt(t, 10) : (() => { const m = t.match(/(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?/); return m ? (+m[1]||0)*3600 + (+m[2]||0)*60 + (+m[3]||0) : 0; })();
-      return id && /^[\w-]{11}$/.test(id) ? { id, t: secs } : null;
-    } catch { return null; }
+    let u; try { u = new URL(s); } catch { return null; }
+    const host = u.hostname.replace(/^www\.|^m\.|^music\./, "");
+    let id = null;
+    if (host === "youtu.be") id = u.pathname.slice(1, 12);
+    else if (host === "youtube.com" || host === "youtube-nocookie.com") {
+      id = u.searchParams.get("v");
+      if (!id) { const m = u.pathname.match(/\/(embed|live|shorts|v)\/([\w-]{11})/); if (m) id = m[2]; }
+    } else return null;
+    if (!id || !/^[\w-]{11}$/.test(id)) return null;
+    const t = u.searchParams.get("t") || u.searchParams.get("start") || "0";
+    let secs = 0;
+    if (/^\d+s?$/.test(t)) secs = parseInt(t, 10);
+    else { const m = t.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/); if (m) secs = (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0); }
+    return { id, t: secs };
   }
 
-  $("url").addEventListener("input", () => { const p = parseId($("url").value); if (p && p.t) $("start").value = p.t; });
-
-  function done(ok, msg) {
-    $("result").textContent = msg;
-    if (!ok) { $("out").hidden = true; $("actions").hidden = true; return; }
-    const d = player.getVideoData();
-    const entry = { id: pending.id, title: d.title || "", channel: d.author || "", start: Number($("start").value) || 0 };
-    $("out").textContent = JSON.stringify(entry, null, 2);
-    $("out").hidden = false; $("actions").hidden = false;
-    $("result").textContent = msg + " Paste this into programmes." + $("prog").value + ".entries in catalogue.json, separated from the previous entry by a comma.";
-    player.pauseVideo(); player.mute();
+  function fmt(s) {
+    if (!s) return "";
+    s = Math.round(s);
+    const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+    return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0");
   }
 
-  $("check").addEventListener("click", () => {
-    pending = parseId($("url").value);
-    if (!pending) { done(false, "That is not a recognisable YouTube link."); return; }
-    $("result").textContent = "Checking…";
-    const go = () => { player.mute(); player.loadVideoById(pending.id); };
-    if (player) go();
-    else {
-      window.onYouTubeIframeAPIReady = () => {
-        player = new YT.Player("player", { width: "100%", height: "100%", playerVars: { playsinline: 1, controls: 1 },
-          events: {
-            onReady: go,
-            onStateChange: (e) => { if (pending && e.data === YT.PlayerState.PLAYING) { done(true, "Plays embedded."); pending = Object.assign({}, pending, { checked: true }); } },
-            onError: (e) => done(false, ({100: "Removed or private.", 101: "Owner disabled embedding.", 150: "Owner disabled embedding.", 2: "Invalid video id."})[e.data] || "Unavailable (error " + e.data + ").")
-          } });
-      };
-      const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(s);
+  function loadCatalogue() {
+    return fetch("catalogue.json", { cache: "no-store" }).then((r) => r.json()).then((c) => (catalogue = c));
+  }
+
+  function duplicateIn(id) {
+    if (!catalogue) return [];
+    return Object.entries(catalogue.programmes).filter(([, p]) => p.entries.some((e) => e.id === id)).map(([k, p]) => ({ key: k, name: p.name }));
+  }
+
+  function refresh() {
+    if (!current) { $("save").disabled = true; return; }
+    const dups = duplicateIn(current.id);
+    const here = dups.find((d) => d.key === $("prog").value);
+    $("m-dup").innerHTML = "";
+    const span = document.createElement("span");
+    span.className = here ? "bad" : "";
+    span.textContent = here ? "Already in " + here.name + ". Choose another programme or another link."
+      : dups.length ? "New to this programme. Also in " + dups.map((d) => d.name).join(", ") + "." : "New";
+    $("m-dup").appendChild(span);
+    $("save").disabled = !(current.playable && !here);
+  }
+
+  function api() {
+    if (apiReady) return apiReady;
+    apiReady = new Promise((resolve, reject) => {
+      window.onYouTubeIframeAPIReady = resolve;
+      const s = document.createElement("script");
+      s.src = "https://www.youtube.com/iframe_api";
+      s.onerror = () => reject(new Error("YouTube could not be reached."));
+      document.head.appendChild(s);
+    });
+    return apiReady;
+  }
+
+  const ERR = { 2: "Invalid video id.", 5: "The player could not play this video.", 100: "Removed or private.", 101: "The owner has disabled embedding.", 150: "The owner has disabled embedding.", 153: "Embedding is blocked." };
+
+  async function check() {
+    const p = parseId($("url").value);
+    current = null; refresh();
+    $("meta").hidden = true;
+    if (!p) { $("result").textContent = "That is not a recognisable YouTube video link."; return; }
+    $("start").value = p.t;
+    current = { id: p.id, playable: false };
+    $("result").textContent = "Checking playback in the YouTube player…";
+    try { await Promise.all([api(), loadCatalogue()]); }
+    catch (e) { $("result").textContent = e.message; return; }
+
+    const onState = (e) => {
+      if (!current || current.playable) return;
+      if (e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING) {
+        const d = player.getVideoData() || {};
+        if (d.video_id && d.video_id !== current.id) return;
+        current.playable = true;
+        current.title = d.title || ""; current.channel = d.author || "";
+        $("m-title").textContent = current.title || "Not provided";
+        $("m-channel").textContent = current.channel || "Not provided";
+        $("m-length").textContent = d.isLive ? "Live stream" : (fmt(player.getDuration()) || "Unknown");
+        $("m-embed").innerHTML = '<span class="ok">Plays embedded</span>';
+        $("meta").hidden = false;
+        $("result").textContent = "";
+        player.pauseVideo();
+        refresh();
+      }
+    };
+    const onError = (e) => {
+      if (!current) return;
+      $("meta").hidden = true;
+      $("result").textContent = "Cannot be added: " + (ERR[e.data] || "unavailable (error " + e.data + ").");
+      current = null; refresh();
+    };
+
+    if (!player) {
+      player = new YT.Player("player", {
+        width: "100%", height: "100%", videoId: p.id,
+        playerVars: { playsinline: 1, controls: 1, rel: 0, mute: 1, autoplay: 1 },
+        events: { onReady: () => { player.mute(); player.playVideo(); }, onStateChange: onState, onError }
+      });
+    } else {
+      player.mute();
+      player.loadVideoById(p.id);
     }
-  });
+  }
 
-  $("copy").addEventListener("click", () => navigator.clipboard.writeText($("out").textContent).then(() => { $("copy").textContent = "Copied"; setTimeout(() => $("copy").textContent = "Copy entry", 1500); }));
+  function save() {
+    if (!current || !current.playable) return;
+    const prog = $("prog").value;
+    const q = new URLSearchParams({
+      template: "add-mix.yml",
+      title: "Add mix: " + (current.title || current.id),
+      url: "https://www.youtube.com/watch?v=" + current.id,
+      programme: prog,
+      start: String(Number($("start").value) || 0)
+    });
+    window.open("https://github.com/" + REPO + "/issues/new?" + q.toString(), "_blank", "noopener");
+    const id = current.id, name = $("prog").selectedOptions[0].textContent;
+    $("result").textContent = "Submit the GitHub form to save. This page will confirm when the mix is live.";
+    $("save").disabled = true;
+    const started = Date.now();
+    const poll = setInterval(async () => {
+      try {
+        await loadCatalogue();
+        if (catalogue.programmes[prog].entries.some((e) => e.id === id)) {
+          clearInterval(poll);
+          $("result").innerHTML = "";
+          const s = document.createElement("span"); s.className = "ok";
+          s.textContent = "Saved. Live in " + name + ".";
+          $("result").appendChild(s);
+          refresh();
+        } else if (Date.now() - started > 5 * 60 * 1000) {
+          clearInterval(poll);
+          $("result").textContent = "Not live yet. If you submitted the form, GitHub's reply on the issue says why.";
+        }
+      } catch {}
+    }, 10000);
+  }
+
+  $("check").addEventListener("click", check);
+  $("url").addEventListener("keydown", (e) => { if (e.key === "Enter") check(); });
+  $("prog").addEventListener("change", refresh);
+  $("save").addEventListener("click", save);
+  loadCatalogue().catch(() => {});
 })();
 </script>
 </body>
