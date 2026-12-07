@@ -4,10 +4,13 @@ A static listening room for underground electronic music, 1990s to 2012. It play
 
 ## Adding a mix
 
-1. Open `/add.html` on the live site, paste a YouTube link and press Check embed. If it plays, copy the entry.
-2. Open `catalogue.json` on GitHub (the page links to it), click the pencil, paste the entry into the programme you want, add a comma between entries, and commit. GitHub Pages republishes within about a minute.
+Open `/add.html` on the live site and paste a YouTube link. The page plays it muted in the official player to confirm it embeds, shows the title, channel and length, and flags it if the chosen programme already has it. Save opens a prefilled GitHub issue; submit it while signed in as the repository owner.
 
-Each entry:
+The `Add mix` GitHub Action then checks the link again with YouTube, rejects duplicates and links that cannot be embedded, commits `catalogue.json`, replies on the issue and closes it. The stream updates within about a minute. Issues from anyone other than the owner are ignored. The same action can be run from the Actions tab with **Run workflow**.
+
+No credentials live in the site. Saving relies on the owner's GitHub sign-in and the action's own short-lived token, which never leaves GitHub.
+
+Each catalogue entry:
 
 ```json
 { "id": "11-char YouTube id", "title": "As shown on YouTube", "channel": "Uploader", "start": 0 }
