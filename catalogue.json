@@ -1,0 +1,26 @@
+{
+  "programmes": {
+    "continuous": {
+      "name": "Continuous",
+      "entries": [
+        {
+          "id": "S0vbCoTXwx0",
+          "title": "Deep Dish: Global Underground 021: Moscow CD1 (2001)",
+          "channel": "TranceVault99",
+          "start": 0
+        }
+      ]
+    },
+    "friday": {
+      "name": "Friday Night Sessions",
+      "entries": [
+        {
+          "id": "S0vbCoTXwx0",
+          "title": "Deep Dish: Global Underground 021: Moscow CD1 (2001)",
+          "channel": "TranceVault99",
+          "start": 0
+        }
+      ]
+    }
+  }
+}
