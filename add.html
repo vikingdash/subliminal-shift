@@ -16,6 +16,7 @@
   .act button.primary:not(:disabled) { border-color: var(--glow); }
   .frame { margin-top: 18px; }
   dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 16px 0 0; font-size: 13px; }
+  dl[hidden] { display: none; }
   dt { color: var(--dim); } dd { margin: 0; }
   p { color: var(--dim); font-size: 13px; }
   .ok { color: #8fd9a8; } .bad { color: #ff8a95; }
@@ -121,7 +122,7 @@
     return apiReady;
   }
 
-  const ERR = { 2: "Invalid video id.", 5: "The player could not play this video.", 100: "Removed or private.", 101: "The owner has disabled embedding.", 150: "The owner has disabled embedding.", 153: "Embedding is blocked." };
+  const ERR = { 2: "Invalid video id.", 5: "The player could not play this video.", 100: "Removed or private.", 101: "Not embeddable: removed, private, or embedding disabled by the owner.", 150: "Not embeddable: removed, private, or embedding disabled by the owner.", 153: "Embedding is blocked." };
 
   async function check() {
     const p = parseId($("url").value);
@@ -136,9 +137,9 @@
 
     const onState = (e) => {
       if (!current || current.playable) return;
-      if (e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING) {
+      if (e.data === YT.PlayerState.PLAYING) {
         const d = player.getVideoData() || {};
-        if (d.video_id && d.video_id !== current.id) return;
+        if (d.video_id !== current.id || !d.title) return;
         current.playable = true;
         current.title = d.title || ""; current.channel = d.author || "";
         $("m-title").textContent = current.title || "Not provided";
