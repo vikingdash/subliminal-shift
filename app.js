@@ -201,12 +201,12 @@
 
   function loadApi() {
     window.onYouTubeIframeAPIReady = () => {
-      const e = current();
+      // The player starts empty. Handing it a dead video here stops it ever reporting ready,
+      // so the first recording is loaded in onReady, where a dead one is skipped like any other.
       player = new YT.Player("player", {
         width: "100%",
         height: "100%",
-        videoId: e ? e.id : undefined,
-        playerVars: { controls: 1, playsinline: 1, rel: 0, autoplay: 0, start: e ? Number(e.start) || 0 : 0 },
+        playerVars: { controls: 1, playsinline: 1, rel: 0, autoplay: 0 },
         events: { onReady, onStateChange, onError }
       });
     };
