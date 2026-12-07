@@ -1,0 +1,23 @@
+name: Add mix
+description: Owner only. Adds a YouTube mix to the Subliminal Shift catalogue.
+title: "Add mix"
+body:
+  - type: input
+    id: url
+    attributes:
+      label: YouTube link
+    validations:
+      required: true
+  - type: input
+    id: programme
+    attributes:
+      label: Programme
+      description: continuous or friday
+      value: continuous
+    validations:
+      required: true
+  - type: input
+    id: start
+    attributes:
+      label: Start at (seconds)
+      description: Leave blank to use the link's timestamp.
