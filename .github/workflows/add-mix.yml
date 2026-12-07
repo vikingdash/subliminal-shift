@@ -9,9 +9,8 @@ on:
         description: YouTube link
         required: true
       programme:
-        description: continuous or friday
+        description: sunrise, morning, noon, sunset, night, afterhours or friday
         required: true
-        default: continuous
       start:
         description: Start at (seconds), blank to use the link's timestamp
         required: false
