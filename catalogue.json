@@ -1,19 +1,621 @@
 {
   "programmes": {
-    "continuous": {
-      "name": "Continuous",
+    "sunrise": {
+      "name": "Sunrise",
+      "hours": [
+        5,
+        9
+      ],
       "entries": [
         {
-          "id": "S0vbCoTXwx0",
-          "title": "Deep Dish: Global Underground 021: Moscow CD1 (2001)",
-          "channel": "TranceVault99",
-          "start": 0
+          "id": "JnTLi5Q4yh0",
+          "kind": "track",
+          "title": "Chicane – Offshore (Extended Mix)",
+          "channel": "Armada Music",
+          "start": 0,
+          "energy": 1,
+          "duration": 400,
+          "p_year": 1997
+        },
+        {
+          "id": "h8QuXdVgd3I",
+          "kind": "track",
+          "title": "Salt Tank – Eugina (Pacific Diva)",
+          "channel": "London Records",
+          "start": 0,
+          "energy": 2,
+          "duration": 621
+        },
+        {
+          "id": "-gdPZwpx8B8",
+          "kind": "track",
+          "title": "Chicane – Sunstroke",
+          "channel": "Armada Music",
+          "start": 0,
+          "energy": 1,
+          "duration": 232,
+          "p_year": 1997
+        },
+        {
+          "id": "yKwTeAGUMQI",
+          "kind": "track",
+          "title": "Way Out West & Joanna Law – The Gift",
+          "channel": "Deconstruction",
+          "start": 0,
+          "energy": 2,
+          "duration": 442,
+          "p_year": 1996
+        },
+        {
+          "id": "NqPAOsIEDcI",
+          "kind": "track",
+          "title": "Above & Beyond pres. OceanLab – Satellite (Original Above & Beyond Mix)",
+          "channel": "Anjunabeats",
+          "start": 0,
+          "energy": 2,
+          "duration": 466,
+          "p_year": 2004
+        },
+        {
+          "id": "xJAU2hHuLmA",
+          "kind": "track",
+          "title": "Tilt – Invisible (Lost Tribe Vocal Mix Edit)",
+          "channel": "Hooj Choons",
+          "start": 0,
+          "energy": 2,
+          "duration": 464,
+          "p_year": 1999
+        },
+        {
+          "id": "Qj2_Kpdp8uY",
+          "kind": "track",
+          "title": "Above & Beyond vs. Andy Moor – Air For Life (Original Mix)",
+          "channel": "Anjunabeats",
+          "start": 0,
+          "energy": 2,
+          "duration": 483
+        },
+        {
+          "id": "F2WtYgPJh4A",
+          "kind": "track",
+          "title": "Delerium feat. Sarah McLachlan – Silence (DJ Tiësto's In Search Of Sunrise Edit)",
+          "channel": "Nettwerk",
+          "start": 0,
+          "energy": 2,
+          "duration": 236
+        },
+        {
+          "id": "61Z2QyTN3Bo",
+          "kind": "track",
+          "title": "Solar Stone – Seven Cities (Original Atlantis Mix)",
+          "channel": "Lost Language",
+          "start": 0,
+          "energy": 2,
+          "duration": 453
+        },
+        {
+          "id": "5BiEGxGF_Os",
+          "kind": "track",
+          "title": "Energy 52 – Cafe Del Mar (Three 'N One 2002 Update Radio Edit)",
+          "channel": "Armada Music",
+          "start": 0,
+          "energy": 2,
+          "duration": 234
+        },
+        {
+          "id": "i38hSqnP8Qg",
+          "kind": "track",
+          "title": "Chicane feat. Moya Brennan – Saltwater",
+          "channel": "Armada",
+          "start": 0,
+          "energy": 1,
+          "duration": 598
+        }
+      ]
+    },
+    "morning": {
+      "name": "Morning Flow",
+      "hours": [
+        9,
+        12
+      ],
+      "entries": [
+        {
+          "id": "prR8vD4hfmc",
+          "kind": "track",
+          "title": "Deep Dish – Say Hello (Extended Mix)",
+          "channel": "Armada Music",
+          "start": 0,
+          "energy": 2,
+          "duration": 488,
+          "p_year": 2005
+        },
+        {
+          "id": "g3pntA5u2Lk",
+          "kind": "track",
+          "title": "Guy J – Lamur (AM Mix)",
+          "channel": "Label Worx",
+          "start": 0,
+          "energy": 2,
+          "duration": 414
+        },
+        {
+          "id": "HRqPeKbYoGw",
+          "kind": "track",
+          "title": "Sasha – Xpander",
+          "channel": "Deconstruction",
+          "start": 0,
+          "energy": 3,
+          "duration": 691,
+          "p_year": 1999
+        },
+        {
+          "id": "v75o8oEytoI",
+          "kind": "track",
+          "title": "deadmau5 – Arguru",
+          "channel": "Mau5trap",
+          "start": 0,
+          "energy": 3,
+          "duration": 331
+        },
+        {
+          "id": "iC3_uiBdzdo",
+          "kind": "track",
+          "title": "Eric Prydz – Pjanoo (Club Mix)",
+          "channel": "Ultra Records",
+          "start": 0,
+          "energy": 3,
+          "duration": 451,
+          "p_year": 2008
+        },
+        {
+          "id": "CkHdBf-8PZE",
+          "kind": "track",
+          "title": "Underworld – Born Slippy (Nuxx)",
+          "channel": "Universal Music",
+          "start": 0,
+          "energy": 3,
+          "duration": 457,
+          "p_year": 1996
+        },
+        {
+          "id": "WCoAndSOF7I",
+          "kind": "track",
+          "title": "Leftfield – Song of Life (Remastered)",
+          "channel": "Hard Hands",
+          "start": 0,
+          "energy": 3,
+          "duration": 424
+        },
+        {
+          "id": "i9TjN6V7zUY",
+          "kind": "track",
+          "title": "Pryda – Miami To Atlanta",
+          "channel": "Pryda Recordings",
+          "start": 0,
+          "energy": 3,
+          "duration": 495
+        },
+        {
+          "id": "ktv6VM_H5lg",
+          "kind": "track",
+          "title": "deadmau5 – Faxing Berlin",
+          "channel": "Ultra Records",
+          "start": 0,
+          "energy": 3,
+          "duration": 151,
+          "p_year": 2008
+        },
+        {
+          "id": "60OR68EfvS8",
+          "kind": "track",
+          "title": "Hybrid – Finished Symphony (Original)",
+          "channel": "Distinctive Records",
+          "start": 0,
+          "energy": 3,
+          "duration": 578,
+          "p_year": 2000
+        },
+        {
+          "id": "j06TDO39Cr8",
+          "kind": "track",
+          "title": "Way Out West feat. Tricia Lee Kelshall – Mindcircus (Gabriel & Dresden Club Mix)",
+          "channel": "Distinctive Records",
+          "start": 0,
+          "energy": 2,
+          "duration": 631
+        }
+      ]
+    },
+    "noon": {
+      "name": "High Noon",
+      "hours": [
+        12,
+        16
+      ],
+      "entries": [
+        {
+          "id": "1OiQYpOEyow",
+          "kind": "track",
+          "title": "Tiësto – Suburban Train",
+          "channel": "Musical Freedom",
+          "start": 0,
+          "energy": 3,
+          "duration": 623
+        },
+        {
+          "id": "zVX3xQOwDT8",
+          "kind": "track",
+          "title": "Super8 & Tab – Irufushi (Original Mix)",
+          "channel": "Anjunabeats",
+          "start": 0,
+          "energy": 3,
+          "duration": 413
+        },
+        {
+          "id": "z8kQDwYBi6g",
+          "kind": "track",
+          "title": "Gouryella – Gouryella (Extended Mix)",
+          "channel": "Armada Music",
+          "start": 0,
+          "energy": 4,
+          "duration": 645,
+          "p_year": 1999
+        },
+        {
+          "id": "BblX-wNICTE",
+          "kind": "track",
+          "title": "Armin van Buuren – Blue Fear (Original Mix)",
+          "channel": "Armada",
+          "start": 0,
+          "energy": 4,
+          "duration": 475
+        },
+        {
+          "id": "AUiBCCN5hcI",
+          "kind": "track",
+          "title": "Three Drives – Greece 2000 (Extended Mix)",
+          "channel": "Armada Music",
+          "start": 0,
+          "energy": 4,
+          "duration": 484
+        },
+        {
+          "id": "IBEEJK5jdNU",
+          "kind": "track",
+          "title": "Tiësto – Flight 643",
+          "channel": "Musical Freedom",
+          "start": 0,
+          "energy": 4,
+          "duration": 544
+        },
+        {
+          "id": "JlFNkC934yw",
+          "kind": "track",
+          "title": "Binary Finary – 1998 (Extended Mix)",
+          "channel": "Armada",
+          "start": 0,
+          "energy": 4,
+          "duration": 480
+        },
+        {
+          "id": "f-xKKx5eVZg",
+          "kind": "track",
+          "title": "Tiësto – Lethal Industry",
+          "channel": "Musical Freedom",
+          "start": 0,
+          "energy": 4,
+          "duration": 406
+        },
+        {
+          "id": "lRFr244QLFM",
+          "kind": "track",
+          "title": "Rank 1 – Airwave",
+          "channel": "Believe",
+          "start": 0,
+          "energy": 4,
+          "duration": 504
+        },
+        {
+          "id": "0poMafEUsfI",
+          "kind": "track",
+          "title": "Armin van Buuren – Communication (Extended Mix)",
+          "channel": "Armada Music",
+          "start": 0,
+          "energy": 4,
+          "duration": 581,
+          "p_year": 2003
+        },
+        {
+          "id": "54Vf1yu_Uxg",
+          "kind": "track",
+          "title": "System F – Out Of The Blue",
+          "channel": "Armada Music",
+          "start": 0,
+          "energy": 4,
+          "duration": 235,
+          "p_year": 1999
+        },
+        {
+          "id": "fMeix6OTb-E",
+          "kind": "track",
+          "title": "Above & Beyond pres. OceanLab – Sky Falls Down (Armin van Buuren Remix)",
+          "channel": "Anjunabeats",
+          "start": 0,
+          "energy": 3,
+          "duration": 474
+        }
+      ]
+    },
+    "sunset": {
+      "name": "Sunset",
+      "hours": [
+        16,
+        20
+      ],
+      "entries": [
+        {
+          "id": "z9b09Ljnh0k",
+          "kind": "track",
+          "title": "Robert Miles – Children (Dream Version)",
+          "channel": "Arista",
+          "start": 0,
+          "energy": 3,
+          "duration": 427,
+          "p_year": 1996
+        },
+        {
+          "id": "0MheAxNjz6g",
+          "kind": "track",
+          "title": "Above & Beyond – Good For Me",
+          "channel": "Anjunabeats",
+          "start": 0,
+          "energy": 3,
+          "duration": 343
+        },
+        {
+          "id": "j8-lx4sY5O0",
+          "kind": "track",
+          "title": "Nalin & Kane – Beachball (Original Club Mix)",
+          "channel": "Kontor Records",
+          "start": 0,
+          "energy": 3,
+          "duration": 623
+        },
+        {
+          "id": "FOhZ-WeNDNs",
+          "kind": "track",
+          "title": "Above & Beyond pres. OceanLab – On A Good Day (Above & Beyond Club Mix)",
+          "channel": "Anjunabeats",
+          "start": 0,
+          "energy": 3,
+          "duration": 471
+        },
+        {
+          "id": "4MT3zT0-4Lo",
+          "kind": "track",
+          "title": "Marc Marberg with Kyau & Albert – Megashira (Original Mix)",
+          "channel": "Euphonic",
+          "start": 0,
+          "energy": 4,
+          "duration": 427
+        },
+        {
+          "id": "Uwly0X2hzIA",
+          "kind": "track",
+          "title": "Agnelli & Nelson – El Niño (Extended Mix)",
+          "channel": "Xtravaganza Recordings",
+          "start": 0,
+          "energy": 4,
+          "duration": 617,
+          "p_year": 1998
+        },
+        {
+          "id": "hRi4C9c-4AA",
+          "kind": "track",
+          "title": "Paul van Dyk – Another Way (Club Mix)",
+          "channel": "VANDIT Records",
+          "start": 0,
+          "energy": 3,
+          "duration": 440
+        },
+        {
+          "id": "BsrNZU8NdRw",
+          "kind": "track",
+          "title": "Above & Beyond feat. Richard Bedford – Sun & Moon (Above & Beyond Extended Club Mix)",
+          "channel": "Anjunabeats",
+          "start": 0,
+          "energy": 3,
+          "duration": 468
+        },
+        {
+          "id": "YaOc4W_OyM0",
+          "kind": "track",
+          "title": "BT – Flaming June",
+          "channel": "Warner Music UK",
+          "start": 0,
+          "energy": 3,
+          "duration": 506,
+          "p_year": 1997
+        }
+      ]
+    },
+    "night": {
+      "name": "Night Sessions",
+      "hours": [
+        20,
+        24
+      ],
+      "entries": [
+        {
+          "id": "H0z2HLEHAzA",
+          "kind": "track",
+          "title": "Armin van Buuren feat. Justine Suissa – Burned With Desire (Extended Mix)",
+          "channel": "Armada Music",
+          "start": 0,
+          "energy": 4,
+          "duration": 354,
+          "p_year": 2003
+        },
+        {
+          "id": "Ai6F1pWxayA",
+          "kind": "track",
+          "title": "William Orbit – Barber's Adagio for Strings",
+          "channel": "Warner Music UK",
+          "start": 0,
+          "energy": 4,
+          "duration": 576,
+          "p_year": 1999
+        },
+        {
+          "id": "5vOt6MxWjSE",
+          "kind": "track",
+          "title": "Planet Perfecto – Bullet in the Gun 2000 (Club Mix)",
+          "channel": "Mushroom Records",
+          "start": 0,
+          "energy": 4,
+          "duration": 612
+        },
+        {
+          "id": "h2F_Iu3jQM4",
+          "kind": "track",
+          "title": "deadmau5 & Kaskade – I Remember (Vocal Mix)",
+          "channel": "Mau5trap",
+          "start": 0,
+          "energy": 4,
+          "duration": 594
+        },
+        {
+          "id": "q436kb_tDww",
+          "kind": "track",
+          "title": "Paul van Dyk – We Are Alive (Radio Mix)",
+          "channel": "VANDIT Records",
+          "start": 0,
+          "energy": 5,
+          "duration": 188
+        },
+        {
+          "id": "mpzgxsjt4Iw",
+          "kind": "track",
+          "title": "Ferry Corsten – Punk",
+          "channel": "Armada Music",
+          "start": 0,
+          "energy": 5,
+          "duration": 459,
+          "p_year": 2000
+        },
+        {
+          "id": "q-_yyUN2Tv4",
+          "kind": "track",
+          "title": "Pryda – Aftermath",
+          "channel": "Pryda Recordings",
+          "start": 0,
+          "energy": 4,
+          "duration": 879,
+          "p_year": 2005
+        },
+        {
+          "id": "AT0e3LGteoA",
+          "kind": "track",
+          "title": "deadmau5 – Strobe",
+          "channel": "Mau5trap",
+          "start": 0,
+          "energy": 4,
+          "duration": 634
+        },
+        {
+          "id": "OnrXIUr2hEY",
+          "kind": "track",
+          "title": "Matt Darey feat. Marcella Woods – Liberation (Fly Like An Angel) (Ferry Corsten Extended Remix)",
+          "channel": "Armada Music",
+          "start": 0,
+          "energy": 4,
+          "duration": 401
+        },
+        {
+          "id": "EiS9isTa82Y",
+          "kind": "track",
+          "title": "Tiësto – Adagio For Strings (Radio Edit)",
+          "channel": "Musical Freedom",
+          "start": 0,
+          "energy": 4,
+          "duration": 206
+        }
+      ]
+    },
+    "afterhours": {
+      "name": "After Hours",
+      "hours": [
+        0,
+        5
+      ],
+      "entries": [
+        {
+          "id": "6QCXpHdW9ak",
+          "kind": "track",
+          "title": "The Future Sound Of London – Papua New Guinea",
+          "channel": "The Orchard",
+          "start": 0,
+          "energy": 2,
+          "duration": 406
+        },
+        {
+          "id": "mGdUg3davsU",
+          "kind": "mix",
+          "title": "DJ Tiësto – Magik One (Continuous Mix)",
+          "channel": "Black Hole Recordings",
+          "start": 0,
+          "duration": 4433
+        },
+        {
+          "id": "HJEUwJ9lKlc",
+          "kind": "track",
+          "title": "Underworld – Dark & Long (Remastered)",
+          "channel": "Universal Music",
+          "start": 0,
+          "energy": 2,
+          "duration": 454
+        },
+        {
+          "id": "VG0AoXwxsAM",
+          "kind": "mix",
+          "title": "DJ Tiësto – Magik Two (Continuous Mix)",
+          "channel": "Black Hole Recordings",
+          "start": 0,
+          "duration": 4435
+        },
+        {
+          "id": "53Rie1zwLUU",
+          "kind": "track",
+          "title": "Sasha – Wavy Gravy",
+          "channel": "Arista",
+          "start": 0,
+          "energy": 2,
+          "duration": 450,
+          "p_year": 2002
+        },
+        {
+          "id": "oPBJ1PWfFfo",
+          "kind": "mix",
+          "title": "DJ Tiësto – Magik Three (Continuous Mix)",
+          "channel": "Black Hole Recordings",
+          "start": 0,
+          "duration": 4412
         },
         {
           "id": "mzLLL-aicCE",
-          "title": "James Grant - Anjunadeep 02 CD1 (Continuous Mix)",
-          "channel": "Anjunadeep",
+          "kind": "mix",
+          "title": "James Grant – Anjunadeep 02 CD1 (Continuous Mix)",
+          "channel": "Anjunadeep (official channel)",
           "start": 0
+        },
+        {
+          "id": "uphiOL4059Q",
+          "kind": "mix",
+          "title": "Tiësto – In Search Of Sunrise 1 (Continuous Mix)",
+          "channel": "Songbird / Black Hole Recordings",
+          "start": 0,
+          "duration": 4301
         }
       ]
     },
@@ -21,10 +623,93 @@
       "name": "Friday Night Sessions",
       "entries": [
         {
-          "id": "S0vbCoTXwx0",
-          "title": "Deep Dish: Global Underground 021: Moscow CD1 (2001)",
-          "channel": "TranceVault99",
-          "start": 0
+          "id": "LoXl4YTm0pM",
+          "kind": "mix",
+          "title": "Tiësto – In Search Of Sunrise 2 (Continuous Mix)",
+          "channel": "Songbird / Black Hole Recordings",
+          "start": 0,
+          "duration": 4567
+        },
+        {
+          "id": "AWOwpQubw5Q",
+          "kind": "mix",
+          "title": "Tiësto – In Search Of Sunrise 3: Panama (Continuous Mix)",
+          "channel": "Black Hole Recordings",
+          "start": 0,
+          "duration": 4778
+        },
+        {
+          "id": "yPTjfkJDHCE",
+          "kind": "mix",
+          "title": "Tiësto – In Search Of Sunrise 5: Los Angeles (Continuous Mix Disc 1)",
+          "channel": "Black Hole Recordings",
+          "start": 0,
+          "duration": 4275
+        },
+        {
+          "id": "9tT8IQulx4c",
+          "kind": "mix",
+          "title": "Tiësto – In Search Of Sunrise 5: Los Angeles (Continuous Mix Disc 2)",
+          "channel": "Black Hole Recordings",
+          "start": 0,
+          "duration": 4667
+        },
+        {
+          "id": "l2h5UwcR3SE",
+          "kind": "mix",
+          "title": "Tiësto – Parade of the Athletes (Continuous Mix)",
+          "channel": "Musical Freedom",
+          "start": 0,
+          "duration": 4346,
+          "p_year": 2004
+        },
+        {
+          "id": "LfjdaVOWkF4",
+          "kind": "mix",
+          "title": "DJ Tiësto – Magik Six (Continuous Mix)",
+          "channel": "Black Hole Recordings",
+          "start": 0,
+          "duration": 4670
+        },
+        {
+          "id": "IMV1bHe167c",
+          "kind": "mix",
+          "title": "Tiësto – In Search Of Sunrise 6: Ibiza (Continuous Mix 1)",
+          "channel": "Black Hole Recordings",
+          "start": 0,
+          "duration": 4685
+        },
+        {
+          "id": "BD7Xw7KxqEU",
+          "kind": "mix",
+          "title": "Tiësto – In Search Of Sunrise 6: Ibiza (Continuous Mix 2)",
+          "channel": "Black Hole Recordings",
+          "start": 0,
+          "duration": 4607
+        },
+        {
+          "id": "tOz3XOxT0oE",
+          "kind": "mix",
+          "title": "Tiësto – Magik Seven: Live in Los Angeles (Mix)",
+          "channel": "Black Hole Recordings",
+          "start": 0,
+          "duration": 4599
+        },
+        {
+          "id": "rgMEjZ9Yp5M",
+          "kind": "mix",
+          "title": "Tiësto – In Search Of Sunrise 7: Asia (Continuous Mix Disc 2)",
+          "channel": "Black Hole Recordings",
+          "start": 0,
+          "duration": 4293
+        },
+        {
+          "id": "DBgVRw6VeKY",
+          "kind": "mix",
+          "title": "Armin van Buuren – Universal Religion Chapter 5 (Live Continuous DJ Mix, Pt. 1)",
+          "channel": "Armada",
+          "start": 0,
+          "duration": 4537
         }
       ]
     }
