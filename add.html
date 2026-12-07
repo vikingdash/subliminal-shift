@@ -30,7 +30,7 @@
   <input id="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" inputmode="url">
   <div class="row">
     <div><label for="prog">Programme</label>
-      <select id="prog"><option value="continuous">Continuous</option><option value="friday">Friday Night Sessions</option></select></div>
+      <select id="prog"></select></div>
     <div><label for="start">Start at (seconds)</label><input id="start" type="number" min="0" value="0" inputmode="numeric"></div>
   </div>
   <div class="act">
@@ -89,7 +89,12 @@
   }
 
   function loadCatalogue() {
-    return fetch("catalogue.json", { cache: "no-store" }).then((r) => r.json()).then((c) => (catalogue = c));
+    return fetch("catalogue.json", { cache: "no-store" }).then((r) => r.json()).then((c) => {
+      catalogue = c;
+      const sel = $("prog");
+      if (!sel.options.length) for (const [k, p] of Object.entries(c.programmes)) sel.add(new Option(p.name + (p.hours ? " (" + p.hours[0] + ":00 to " + p.hours[1] + ":00)" : ""), k));
+      return c;
+    });
   }
 
   function duplicateIn(id) {
