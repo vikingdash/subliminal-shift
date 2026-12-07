@@ -146,7 +146,9 @@
 
   function onReady() {
     ready = true;
-    load(false);
+    // A listener who pressed Enter before the player finished loading should hear music, not a cued track.
+    load(entered);
+    if (entered) tapHint();
   }
 
   function onStateChange(ev) {
