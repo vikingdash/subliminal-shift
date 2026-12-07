@@ -29,6 +29,7 @@
   let entered = false;
   let failures = 0;
   let watchdog = null;
+  let lastKey = null;
 
   // Friday 20:00 through Saturday 06:00, listener's local time.
   function defaultProgramme() {
@@ -36,8 +37,29 @@
     return (day === 5 && h >= 20) || (day === 6 && h < 6) ? "friday" : "continuous";
   }
 
+  // Continuous follows the clock: the programme whose hours contain the listener's local hour.
+  function activeKey() {
+    if (!catalogue) return programme;
+    if (programme !== "continuous") return programme;
+    const h = new Date().getHours();
+    const hit = Object.keys(catalogue.programmes).find((k) => {
+      const r = catalogue.programmes[k].hours;
+      return r && (r[0] <= r[1] ? h >= r[0] && h < r[1] : h >= r[0] || h < r[1]);
+    });
+    return hit || (catalogue.programmes.continuous ? "continuous" : Object.keys(catalogue.programmes)[0]);
+  }
+
+  // Join a block partway through its journey, in proportion to the time elapsed, rather than always at track one.
+  function joinIndex(key) {
+    const p = catalogue.programmes[key], n = entries().length;
+    if (!p.hours || !n) return 0;
+    const d = new Date(), span = ((p.hours[1] - p.hours[0] + 24) % 24 || 24) * 60;
+    const into = ((d.getHours() - p.hours[0] + 24) % 24) * 60 + d.getMinutes();
+    return Math.min(n - 1, Math.floor(into / span * n));
+  }
+
   function entries() {
-    const p = catalogue && catalogue.programmes[programme];
+    const p = catalogue && catalogue.programmes[activeKey()];
     return p && Array.isArray(p.entries) ? p.entries.filter((e) => e && /^[\w-]{11}$/.test(e.id)) : [];
   }
 
@@ -46,7 +68,7 @@
   function render() {
     const e = current();
     el.tabs.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.programme === programme)));
-    el.note.textContent = NOTES[programme] || NOTES.continuous;
+    el.note.textContent = note();
     el.next.hidden = entries().length < 2;
     if (!e) {
       el.title.textContent = "No mixes in this programme yet.";
@@ -65,7 +87,13 @@
     el.badge.textContent = isLive ? "Live" : "On demand";
     el.badge.classList.toggle("live", isLive);
     if (isLive) el.note.textContent = "Live broadcast, streamed by the original channel.";
-    else el.note.textContent = NOTES[programme] || NOTES.continuous;
+    else el.note.textContent = note();
+  }
+
+  function note() {
+    if (programme !== "continuous") return NOTES[programme] || NOTES.continuous;
+    const p = catalogue && catalogue.programmes[activeKey()];
+    return p && p.hours ? p.name + ". Continuous playback, not a live broadcast." : NOTES.continuous;
   }
 
   function load(play) {
@@ -88,7 +116,9 @@
         return;
       }
     }
-    index = (index + 1) % list.length;
+    const key = activeKey();
+    if (key !== lastKey) { lastKey = key; index = 0; }
+    else index = (index + 1) % entries().length;
     load(entered);
   }
 
@@ -150,9 +180,10 @@
   }
 
   function switchTo(name) {
-    if (name === programme || !catalogue.programmes[name]) return;
+    if (name === programme || (name !== "continuous" && !catalogue.programmes[name])) return;
     programme = name;
-    index = 0;
+    lastKey = activeKey();
+    index = name === "continuous" ? joinIndex(lastKey) : 0;
     failures = 0;
     el.notice.textContent = "";
     load(entered);
@@ -177,7 +208,7 @@
 
   // Read-only state for testing and diagnostics.
   window.SubliminalShift = Object.freeze({
-    state: () => ({ programme, index, entered, failures, id: current() && current().id, playerState: player && player.getPlayerState ? player.getPlayerState() : null })
+    state: () => ({ programme, block: activeKey(), index, entered, failures, id: current() && current().id, playerState: player && player.getPlayerState ? player.getPlayerState() : null })
   });
 
   el.enter.addEventListener("click", enter);
@@ -188,7 +219,9 @@
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then((data) => {
       catalogue = data;
-      if (!catalogue.programmes[programme]) programme = "continuous";
+      if (programme !== "continuous" && !catalogue.programmes[programme]) programme = "continuous";
+      lastKey = activeKey();
+      index = programme === "continuous" ? joinIndex(lastKey) : 0;
       render();
       loadApi();
     })
