@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Add a mix · Subliminal Shift</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  label { display: block; font-size: 12px; color: var(--dim); letter-spacing: .1em; text-transform: uppercase; margin: 18px 0 6px; }
+  input, select { width: 100%; background: #0d0d13; color: var(--ink); border: 1px solid var(--line); border-radius: 3px; padding: 10px; font: inherit; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  pre { background: #0d0d13; border: 1px solid var(--line); padding: 14px; overflow-x: auto; font-size: 13px; white-space: pre-wrap; }
+  .act { margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .act button, .act a { background: none; border: 1px solid var(--line); color: var(--ink); padding: 8px 14px; border-radius: 3px; font: inherit; font-size: 13px; cursor: pointer; text-decoration: none; }
+  .frame { margin-top: 18px; }
+  p { color: var(--dim); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Add a mix</h1><a class="source" href="./">Back to the stream</a></header>
+  <p>Paste a YouTube link. The page loads it in the official player to confirm it plays embedded, then produces the catalogue entry to paste into <code>catalogue.json</code>.</p>
+
+  <label for="url">YouTube link</label>
+  <input id="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off">
+  <div class="row">
+    <div><label for="prog">Programme</label>
+      <select id="prog"><option value="continuous">Continuous</option><option value="friday">Friday Night Sessions</option></select></div>
+    <div><label for="start">Start at (seconds)</label><input id="start" type="number" min="0" value="0"></div>
+  </div>
+  <div class="act"><button id="check" type="button">Check embed</button></div>
+
+  <div class="frame"><div id="player"></div></div>
+  <p id="result" role="status" aria-live="polite"></p>
+  <pre id="out" hidden></pre>
+  <div class="act" id="actions" hidden>
+    <button id="copy" type="button">Copy entry</button>
+    <a id="edit" target="_blank" rel="noopener">Open catalogue.json on GitHub</a>
+  </div>
+</main>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  let player, pending = null;
+
+  // Edit link points at this repo when hosted on GitHub Pages (user.github.io/repo/).
+  const host = location.hostname.match(/^([^.]+)\.github\.io$/);
+  const repo = location.pathname.split("/").filter(Boolean)[0];
+  $("edit").href = host ? `https://github.com/${host[1]}/${repo || host[1] + ".github.io"}/edit/main/catalogue.json` : "catalogue.json";
+
+  function parseId(s) {
+    s = s.trim();
+    if (/^[\w-]{11}$/.test(s)) return { id: s, t: 0 };
+    try {
+      const u = new URL(s);
+      let id = null;
+      if (u.hostname.endsWith("youtu.be")) id = u.pathname.slice(1, 12);
+      else if (u.searchParams.get("v")) id = u.searchParams.get("v");
+      else { const m = u.pathname.match(/\/(embed|live|shorts)\/([\w-]{11})/); if (m) id = m[2]; }
+      const t = u.searchParams.get("t") || u.searchParams.get("start") || "0";
+      const secs = (/^\d+s?$/.test(t)) ? parseInt(t, 10) : (() => { const m = t.match(/(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?/); return m ? (+m[1]||0)*3600 + (+m[2]||0)*60 + (+m[3]||0) : 0; })();
+      return id && /^[\w-]{11}$/.test(id) ? { id, t: secs } : null;
+    } catch { return null; }
+  }
+
+  $("url").addEventListener("input", () => { const p = parseId($("url").value); if (p && p.t) $("start").value = p.t; });
+
+  function done(ok, msg) {
+    $("result").textContent = msg;
+    if (!ok) { $("out").hidden = true; $("actions").hidden = true; return; }
+    const d = player.getVideoData();
+    const entry = { id: pending.id, title: d.title || "", channel: d.author || "", start: Number($("start").value) || 0 };
+    $("out").textContent = JSON.stringify(entry, null, 2);
+    $("out").hidden = false; $("actions").hidden = false;
+    $("result").textContent = msg + " Paste this into programmes." + $("prog").value + ".entries in catalogue.json, separated from the previous entry by a comma.";
+    player.pauseVideo(); player.mute();
+  }
+
+  $("check").addEventListener("click", () => {
+    pending = parseId($("url").value);
+    if (!pending) { done(false, "That is not a recognisable YouTube link."); return; }
+    $("result").textContent = "Checking…";
+    const go = () => { player.mute(); player.loadVideoById(pending.id); };
+    if (player) go();
+    else {
+      window.onYouTubeIframeAPIReady = () => {
+        player = new YT.Player("player", { width: "100%", height: "100%", playerVars: { playsinline: 1, controls: 1 },
+          events: {
+            onReady: go,
+            onStateChange: (e) => { if (pending && e.data === YT.PlayerState.PLAYING) { done(true, "Plays embedded."); pending = Object.assign({}, pending, { checked: true }); } },
+            onError: (e) => done(false, ({100: "Removed or private.", 101: "Owner disabled embedding.", 150: "Owner disabled embedding.", 2: "Invalid video id."})[e.data] || "Unavailable (error " + e.data + ").")
+          } });
+      };
+      const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(s);
+    }
+  });
+
+  $("copy").addEventListener("click", () => navigator.clipboard.writeText($("out").textContent).then(() => { $("copy").textContent = "Copied"; setTimeout(() => $("copy").textContent = "Copy entry", 1500); }));
+})();
+</script>
+</body>
+</html>
