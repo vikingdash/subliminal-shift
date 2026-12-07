@@ -102,7 +102,16 @@
         el.notice.textContent = "Skipped a mix that would not start.";
         advance("stalled");
       }
-    }, 45000);
+    }, 120000);
+  }
+
+  // Some phones refuse playback started by script; the player's own play button always works.
+  function tapHint() {
+    setTimeout(() => {
+      if (!player || !player.getPlayerState) return;
+      const s = player.getPlayerState();
+      if ((s === -1 || s === 5 || s === 2) && !el.notice.textContent) el.notice.textContent = "If nothing is playing, tap the player once.";
+    }, 6000);
   }
 
   function onReady() {
@@ -115,6 +124,7 @@
     if (ev.data === S.PLAYING) {
       clearTimeout(watchdog);
       failures = 0;
+      if (/tap the player/.test(el.notice.textContent)) el.notice.textContent = "";
       const data = player.getVideoData ? player.getVideoData() : {};
       setLive(Boolean(data && data.isLive));
     } else if (ev.data === S.ENDED) {
@@ -136,6 +146,7 @@
     const s = player.getPlayerState();
     if (s === 5 || s === -1 || s === 2) player.playVideo(); else load(true);
     armWatchdog();
+    tapHint();
   }
 
   function switchTo(name) {
@@ -163,6 +174,11 @@
     s.onerror = () => { el.notice.textContent = "YouTube could not be reached. Check your connection or content blocker."; };
     document.head.appendChild(s);
   }
+
+  // Read-only state for testing and diagnostics.
+  window.SubliminalShift = Object.freeze({
+    state: () => ({ programme, index, entered, failures, id: current() && current().id, playerState: player && player.getPlayerState ? player.getPlayerState() : null })
+  });
 
   el.enter.addEventListener("click", enter);
   el.next.addEventListener("click", () => { failures = 0; advance(); });
